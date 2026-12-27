@@ -1,0 +1,186 @@
+{
+  "settle": {
+    "category": "명상",
+    "text": "편안하게 앉아, 어깨의 긴장을 풀어 주세요."
+  },
+  "attention": {
+    "category": "명상",
+    "text": "숨이 닿는 곳에 가만히 주의를 기울여 보세요."
+  },
+  "return": {
+    "category": "명상",
+    "text": "다른 생각이 들면, 천천히 호흡으로 돌아와요."
+  },
+  "posture": {
+    "category": "명상",
+    "text": "편안한 자세를 찾아보세요. 눈은 가볍게 감아도 좋아요."
+  },
+  "feet": {
+    "category": "명상",
+    "text": "발바닥에 닿는 감각을 느껴 보세요."
+  },
+  "legs": {
+    "category": "명상",
+    "text": "다리의 무게를 느껴 보세요."
+  },
+  "belly": {
+    "category": "명상",
+    "text": "숨을 쉴 때마다 배가 움직이는 걸 지켜보세요."
+  },
+  "hands": {
+    "category": "명상",
+    "text": "손가락을 편안하게 펴 보세요."
+  },
+  "shoulders": {
+    "category": "명상",
+    "text": "어깨에 힘이 들어가 있다면, 살며시 내려놓으세요."
+  },
+  "face": {
+    "category": "명상",
+    "text": "눈가와 턱의 긴장을 풀어 주세요."
+  },
+  "self": {
+    "category": "명상",
+    "text": "내가 오늘 조금 더 편안하기를."
+  },
+  "other": {
+    "category": "명상",
+    "text": "당신이 평안하기를."
+  },
+  "all": {
+    "category": "명상",
+    "text": "모두가 안전하고 행복하기를."
+  },
+  "stand": {
+    "category": "명상",
+    "text": "발이 땅에 닿는 감각을 느껴 보세요."
+  },
+  "walk": {
+    "category": "명상",
+    "text": "한 걸음씩, 발바닥의 움직임을 살펴보세요."
+  },
+  "still": {
+    "category": "명상",
+    "text": "이제 천천히 멈춰 서서, 몸의 균형을 느껴 보세요."
+  },
+  "finish": {
+    "category": "명상",
+    "text": "주변의 소리를 들어보세요. 준비가 되면 천천히 눈을 떠요."
+  },
+  "exhale": {
+    "category": "호흡",
+    "text": "편하게 들이쉬고, 조금 더 길게 내쉬세요."
+  },
+  "equal": {
+    "category": "호흡",
+    "text": "들숨과 날숨의 길이를 맞춰 보세요."
+  },
+  "box": {
+    "category": "호흡",
+    "text": "답답하면 언제든 자연스럽게 호흡하세요."
+  },
+  "natural": {
+    "category": "호흡",
+    "text": "숨을 바꾸려 하지 말고, 있는 그대로 느껴 보세요."
+  },
+  "inhale": {
+    "category": "호흡",
+    "text": "들이쉬세요."
+  },
+  "out": {
+    "category": "호흡",
+    "text": "내쉬세요."
+  },
+  "warmup": {
+    "category": "운동",
+    "text": "가볍게 제자리에서 걸으며 몸을 풀어 주세요."
+  },
+  "move": {
+    "category": "운동",
+    "text": "운동을 시작하세요."
+  },
+  "rest": {
+    "category": "운동",
+    "text": "잠시 쉬세요."
+  },
+  "cooldown": {
+    "category": "운동",
+    "text": "천천히 움직이며 호흡을 고르세요."
+  },
+  "neck": {
+    "category": "운동",
+    "text": "목과 어깨를 부드럽게 풀어 주세요."
+  },
+  "arms": {
+    "category": "운동",
+    "text": "손목과 팔을 가볍게 뻗어 보세요."
+  },
+  "back": {
+    "category": "운동",
+    "text": "등과 옆구리를 천천히 늘려 주세요."
+  },
+  "thighs": {
+    "category": "운동",
+    "text": "허벅지를 무리 없이 늘려 주세요."
+  },
+  "calves": {
+    "category": "운동",
+    "text": "이제 종아리를 부드럽게 풀어 주세요."
+  },
+  "tonight": {
+    "category": "수면",
+    "text": "오늘은 이만 쉬어도 괜찮아요."
+  },
+  "bed": {
+    "category": "수면",
+    "text": "몸의 무게를 침대에 맡겨 보세요."
+  },
+  "relax": {
+    "category": "수면",
+    "text": "편안하게 숨을 쉬어 보세요."
+  },
+  "tomorrow": {
+    "category": "수면",
+    "text": "남은 일은 내일 해도 괜찮아요."
+  },
+  "focus": {
+    "category": "공부",
+    "text": "지금은 눈앞의 한 가지에만 집중해요."
+  },
+  "pause": {
+    "category": "공부",
+    "text": "잠시 눈을 쉬게 하고, 가볍게 몸을 풀어 주세요."
+  },
+  "start": {
+    "category": "공부",
+    "text": "지금 할 일을 하나 정하고, 시작해 보세요."
+  },
+  "book": {
+    "category": "독서",
+    "text": "책을 펼치기 전에, 잠시 숨을 골라요."
+  },
+  "page": {
+    "category": "독서",
+    "text": "오늘은 한 쪽만 읽어도 좋아요."
+  },
+  "sentence": {
+    "category": "독서",
+    "text": "마음에 남은 한 문장을 골라 보세요."
+  },
+  "pace": {
+    "category": "확언",
+    "text": "나는 나만의 속도로 나아가고 있어요."
+  },
+  "enough": {
+    "category": "확언",
+    "text": "지금의 나도 충분해요."
+  },
+  "again": {
+    "category": "확언",
+    "text": "언제든 다시 시작할 수 있어요."
+  },
+  "small": {
+    "category": "확언",
+    "text": "오늘의 작은 한 걸음도 소중해요."
+  }
+}

@@ -1,0 +1,61 @@
+.sounds-backup {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.sounds-backup .btn {
+  min-height: 44px;
+}
+
+.sounds-backup .btn:disabled {
+  cursor: default;
+  opacity: 0.52;
+}
+
+.sounds-backup p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.55;
+  font-size: 0.9rem;
+}
+
+.sounds-backup button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.sounds-backup-section {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  background: var(--paper);
+}
+
+.sounds-backup-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sounds-backup-title svg {
+  color: var(--accent);
+}
+
+.sounds-backup-title h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.sounds-backup .btn,
+.sounds-backup .sounds-actions {
+  margin-top: 4px;
+}
+
+.sounds-backup .sounds-actions .btn {
+  margin-top: 0;
+}

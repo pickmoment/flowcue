@@ -1,0 +1,123 @@
+@import 'pretendard/dist/web/variable/pretendardvariable.css';
+
+:root {
+  --bg: #f8faf8;
+  --paper: white;
+  --ink: #172d29;
+  --muted: #647570;
+  --line: #dfe7e3;
+  --accent: #146354;
+  --soft: #e6f3ee;
+  --button: #fff;
+  --danger: #b4433a;
+  --shadow: 0 3px 10px #223c3210;
+  color-scheme: light;
+  font-family: 'Pretendard Variable', Pretendard, system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
+  font-synthesis: none;
+  letter-spacing: -0.018em;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #101c1b;
+  --paper: #172725;
+  --ink: #eff9f5;
+  --muted: #a6bcb6;
+  --line: #314541;
+  --accent: #84dbbd;
+  --soft: #253f38;
+  --button: #142823;
+  --danger: #ffaaa2;
+  --shadow: none;
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1,
+h2,
+h3,
+strong {
+  font-weight: 680;
+  letter-spacing: -0.034em;
+  line-height: 1.35;
+}
+h1 {
+  font-size: 30px;
+}
+h2 {
+  font-size: 25px;
+}
+h3 {
+  font-size: 18px;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  accent-color: var(--accent);
+}
+button,
+a,
+select,
+summary,
+input[type='range'],
+input[type='checkbox'] {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+button {
+  border: 0;
+  padding: 0;
+  background: transparent;
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+:focus-visible {
+  outline: 3px solid #48b69c;
+  outline-offset: 3px;
+}
+button,
+a {
+  transition:
+    background-color 0.18s,
+    color 0.18s,
+    transform 0.18s;
+}
+button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.lucide {
+  flex-shrink: 0;
+  stroke-width: 1.85;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -1,0 +1,57 @@
+.step-list summary,
+.step-list summary span + span {
+  display: flex;
+  align-items: center;
+}
+.detail-cover {
+  padding: 56px 24px 22px;
+  color: white;
+  background-size: cover;
+  background-position: center;
+}
+.detail-cover div {
+  font-size: 15px;
+  font-weight: 550;
+  margin-bottom: 6px;
+  text-shadow: 0 1px 5px #152a26;
+}
+.step-list {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 0 16px;
+}
+.step-list > div + div,
+.step-list details + details {
+  border-top: 1px solid var(--line);
+}
+.step-list summary {
+  justify-content: space-between;
+  padding: 13px 0;
+  font-weight: 600;
+  gap: 12px;
+}
+.step-list summary::-webkit-details-marker {
+  display: none;
+}
+.step-list summary span + span {
+  font-size: 14px;
+  gap: 7px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.step-list details[open] svg {
+  transform: rotate(180deg);
+}
+.step-list p {
+  font-size: 14px;
+  color: var(--muted);
+  padding-bottom: 10px;
+}
+.tag {
+  background: var(--soft);
+  color: var(--accent);
+  border-radius: 7px;
+  display: inline-block;
+  padding: 3px 8px;
+  margin-top: 10px;
+}

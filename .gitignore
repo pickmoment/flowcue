@@ -1,0 +1,19 @@
+# Dependencies and build output
+node_modules/
+/dist/
+/releases/
+
+# Local work and test reports
+/work/
+/coverage/
+/test-results/
+/playwright-report/
+*.log
+
+# Local settings and OS files
+.env
+.env.*
+!.env.example
+*.local
+.DS_Store
+Thumbs.db

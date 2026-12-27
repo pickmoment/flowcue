@@ -1,0 +1,22 @@
+.sounds-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.sounds-message {
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 9px;
+  color: var(--ink);
+  background: var(--soft);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
+
+.sounds-error {
+  color: #903e33;
+  border-color: #e7c4ba;
+  background: #fff3ef;
+}

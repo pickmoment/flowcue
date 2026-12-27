@@ -1,0 +1,17 @@
+.result {
+  text-align: center;
+  display: grid;
+  justify-items: center;
+  padding: 12px 0 16px;
+  gap: 10px;
+}
+.check {
+  color: var(--accent);
+  padding: 16px;
+  display: grid;
+  border-radius: 50%;
+  background: var(--soft);
+}
+.result p {
+  color: var(--muted);
+}
