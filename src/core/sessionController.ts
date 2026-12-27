@@ -30,6 +30,7 @@ export function createPlayer(
     trackId: r.trackId,
   }
   let muted = false,
+    natural = false,
     wake = false,
     error = ''
   let timer: number | undefined
@@ -133,6 +134,12 @@ export function createPlayer(
     notify()
   }
 
+  function toggleNatural() {
+    natural = !natural
+    audio.setNatural(natural)
+    notify()
+  }
+
   function setLevels(value: Levels) {
     levels = value
     audio.mix(levels, muted)
@@ -159,6 +166,8 @@ export function createPlayer(
       running: clock.running,
       started: clock.started !== null,
       muted,
+      natural,
+      toggleNatural,
       reading: audio.reading,
       levels,
       landscape,

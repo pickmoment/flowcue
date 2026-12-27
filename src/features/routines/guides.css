@@ -81,6 +81,9 @@
   gap: 6px;
   min-height: 38px;
 }
+.breath-tones {
+  flex-basis: 100%;
+}
 .mix-tones select {
   margin-left: auto;
   min-height: 38px;

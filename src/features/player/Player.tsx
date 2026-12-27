@@ -19,6 +19,7 @@ import {
   X,
 } from 'lucide-react'
 import { cueTime, expand } from '../../core/timer/timeline'
+import { breathing } from '../../core/timer/breathing'
 import { guideFor } from '../../core/speech/guides'
 import { clock, scenes, time } from '../../core/catalog'
 import type { Routine, Session, Sound } from '../../core/types'
@@ -33,24 +34,6 @@ interface PlayerProps {
 }
 
 const PlaybackSettings = lazy(() => import('./PlaybackSettings'))
-function breathing(pattern: number[], elapsed: number, seconds: number) {
-  const cycle = pattern.reduce((a, b) => a + b, 0)
-  let t = elapsed % cycle
-  for (let i = 0; i < pattern.length; i++) {
-    const span = pattern[i]
-    if (t < span) {
-      const phase = 0.5 - 0.5 * Math.cos((Math.PI * t) / span)
-      return {
-        label: ['들이쉬기', '멈추기', '내쉬기', '멈추기'][i],
-        remaining: Math.ceil(Math.min(span - t, seconds - elapsed)),
-        scale: 0.78 + 0.22 * [phase, 1, 1 - phase, 0][i],
-        round: Math.floor(elapsed / cycle) + 1,
-        rounds: Math.ceil(seconds / cycle),
-      }
-    }
-    t -= span
-  }
-}
 
 export function Player({ routine, sounds, onFinish, onClose }: PlayerProps) {
   const root = useRef<HTMLElement>(null)
@@ -58,7 +41,7 @@ export function Player({ routine, sounds, onFinish, onClose }: PlayerProps) {
   const p = usePlayer(routine, sounds, onFinish)
   const [sheet, setSheet] = useState<'exit' | 'settings' | null>(null)
   const [hide, setHide] = useState(false)
-  const [natural, setNatural] = useState(false)
+  const { natural } = p
   const [dim, setDim] = useState(false)
   const [preview, setPreview] = useState<number | null>(null)
   const resume = useRef(false)
@@ -285,7 +268,7 @@ export function Player({ routine, sounds, onFinish, onClose }: PlayerProps) {
               </p>
             )}
             {current.breath && (
-              <button className="ap-natural" onClick={() => setNatural(!natural)}>
+              <button className="ap-natural" onClick={p.toggleNatural}>
                 <Wind size={17} />
                 {natural ? '호흡 가이드로 돌아가기' : '자연 호흡으로 전환'}
               </button>

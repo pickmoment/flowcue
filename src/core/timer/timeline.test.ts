@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { score } from './score'
+import { breathing, breathChimesEnabled } from './breathing'
 import { catalog, getFeatured } from '../catalog'
 import { duration, expand, SessionClock, validate } from './timeline'
 import { guideCount, guidedCue, setVoice } from '../speech/guides'
@@ -97,6 +98,36 @@ describe('timeline', () => {
     r.blocks[0].steps[0].cues[0].firstOnly = true
     expect(validate(r, [voice])).toBe('')
     expect(score(r, expand(r), [voice]).map((e) => e.kind)).toEqual(['voice'])
+  })
+})
+
+describe('breathing', () => {
+  it('skips zero-length holds and clips the final phase to the step', () => {
+    const pattern = [4, 0, 6, 0]
+    expect(breathing(pattern, 3.99, 12)).toMatchObject({ phase: 'inhale', remaining: 1 })
+    expect(breathing(pattern, 4, 12)).toMatchObject({ phase: 'exhale', at: 4, until: 10 })
+    expect(breathing(pattern, 10, 12)).toMatchObject({ phase: 'inhale', round: 2, until: 12 })
+  })
+
+  it('keeps both holds aligned with the dial', () => {
+    const pattern = [3, 2, 5, 1]
+    expect([0, 3, 5, 10, 11].map((t) => breathing(pattern, t, 22)?.phase)).toEqual([
+      'inhale',
+      'hold',
+      'exhale',
+      'hold',
+      'inhale',
+    ])
+  })
+
+  it('follows the signal settings independently of speech', () => {
+    const routine = { ...getFeatured('exhale'), voiceEnabled: false }
+    expect(breathChimesEnabled(routine)).toBe(true)
+    expect(score(routine, expand(routine), [])).toEqual([])
+    expect(score({ ...routine, breathChimes: false }, expand(routine), [])).toEqual([{ kind: 'bell', at: 0 }])
+    expect(breathChimesEnabled({ ...routine, breathChimes: false })).toBe(false)
+    expect(breathChimesEnabled({ ...routine, chimes: false, breathChimes: true })).toBe(false)
+    expect(breathChimesEnabled({ ...routine, category: '수면' })).toBe(false)
   })
 })
 

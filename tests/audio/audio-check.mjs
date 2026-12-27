@@ -11,6 +11,39 @@ try {
   try {
     const page = await browser.newPage()
     await page.goto(server.resolvedUrls.local[0])
+    const pitches = await page.evaluate(async () => {
+      const { createBreathGuide } = await import('/src/core/audio/breathGuide.ts')
+      const { expand } = await import('/src/core/timer/timeline.ts')
+      const { getFeatured } = await import('/src/core/catalog.ts')
+      const rate = 24000
+      const ctx = new OfflineAudioContext(1, rate * 14, rate)
+      const guide = createBreathGuide(ctx.destination, 0, expand(getFeatured('box')))
+      for (let t = 0; t < 11; t += 0.04) guide.sync(t)
+      // Natural breathing must silence the already scheduled second hold.
+      const stopped = ctx.suspend(11).then(() => {
+        guide.stop()
+        return ctx.resume()
+      })
+      const output = await ctx.startRendering()
+      await stopped
+      const samples = output.getChannelData(0)
+      return [0.05, 0.32, 4.05, 4.32, 8.05, 8.32, 12.05].map((time) => {
+        const start = Math.round(time * rate)
+        let cycles = 0
+        let negative = false
+        for (let i = start; i < start + rate / 10; i++) {
+          if (samples[i] < -0.002) negative = true
+          if (negative && samples[i] > 0.002) {
+            negative = false
+            cycles++
+          }
+        }
+        return cycles * 10
+      })
+    })
+    for (const [i, expected] of [350, 520, 440, 0, 520, 350, 0].entries()) {
+      assert(Math.abs(pitches[i] - expected) <= 10, 'Unexpected breath cue ' + pitches.join(', '))
+    }
     const results = await page.evaluate(async () => {
       const { TextureBank } = await import('/src/core/audio/textureBank.ts')
       const { Background } = await import('/src/core/audio/background.ts')

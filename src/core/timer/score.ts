@@ -1,6 +1,7 @@
 import type { Routine, Segment, Sound } from '../types'
 import { guideFor, type Clip } from '../speech/guides'
 import { cueTime } from './timeline'
+import { breathChimesEnabled } from './breathing'
 
 export type ScoreEvent =
   | { kind: 'voice'; at: number; sound: Clip; until: number }
@@ -11,9 +12,12 @@ export function score(r: Routine, segments: Segment[], sounds: Sound[]): ScoreEv
   const library = new Map(sounds.map((s) => [s.id, s]))
   const events: ScoreEvent[] = []
   const chimes = r.chimes && r.category !== '수면'
+  const useBreathStart = breathChimesEnabled(r) && (!r.signal || r.signal === '종소리')
   for (const s of segments) {
+    // The rising pair replaces the default bell, including text-only cues at zero.
+    const breathStart = useBreathStart && s.breath
     if (chimes) {
-      events.push({ kind: 'bell', at: s.at })
+      if (!breathStart) events.push({ kind: 'bell', at: s.at })
       if (r.category === '운동') {
         for (let i = 3; i > 0; i--) {
           if (i < s.seconds) events.push({ kind: 'tick', at: s.end - i })
@@ -30,7 +34,7 @@ export function score(r: Routine, segments: Segment[], sounds: Sound[]): ScoreEv
         r.category === '수면' ? (segments.at(-1)?.end ?? 0) - r.fade : Infinity,
       )
       if (sound) events.push({ kind: 'voice', at, sound, until })
-      else if (chimes) events.push({ kind: 'bell', at })
+      else if (chimes && !(breathStart && at === s.at)) events.push({ kind: 'bell', at })
     }
   }
   events.sort((a, b) => a.at - b.at)

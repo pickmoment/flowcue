@@ -1,6 +1,8 @@
 import type { Levels, Routine, Segment, Sound } from '../types'
 import type { Landscape } from './ambience'
 import { Background } from './background'
+import { createBreathGuide } from './breathGuide'
+import { breathChimesEnabled } from '../timer/breathing'
 import { TextureBank } from './textureBank'
 import { moktakBuffer } from './instruments/moktak'
 import { readAloud } from '../speech/speech'
@@ -63,6 +65,7 @@ type Graph = {
   master: GainNode
   voice: GainNode
   bell: GainNode
+  breath?: ReturnType<typeof createBreathGuide>
   bg: GainNode
   background: Background
   duck: GainNode
@@ -79,6 +82,8 @@ export class PlayerAudio {
   private landscape: Landscape
   private buffers = new Map<string, Promise<AudioBuffer>>()
   private events: ScoreEvent[]
+  private breaths: Segment[]
+  private natural = false
   private scripts: Extract<ScoreEvent, { kind: 'voice' }>[]
   private spoken = 0
   private speech?: { stop: () => void; until: number }
@@ -95,6 +100,7 @@ export class PlayerAudio {
     this.sounds = sounds
     this.landscape = r
     this.events = score(r, segments, sounds)
+    this.breaths = breathChimesEnabled(r) ? segments.filter((s) => s.breath) : []
     this.scripts = this.events.filter(
       (e): e is Extract<ScoreEvent, { kind: 'voice' }> => e.kind === 'voice' && 'text' in e.sound,
     )
@@ -121,6 +127,13 @@ export class PlayerAudio {
   changeBackground(value: Landscape) {
     this.landscape = value
     this.graph?.background.update(value)
+  }
+  setNatural(value: boolean) {
+    this.natural = value
+    if (value && this.graph) {
+      this.graph.breath?.stop()
+      this.graph.breath = undefined
+    }
   }
   mix(levels: Levels, muted: boolean) {
     if (muted || !levels.voice) this.stopReading()
@@ -205,6 +218,10 @@ export class PlayerAudio {
     // Audio time can freeze independently of the session clock during a call.
     if (this.graph && Math.abs(ctx.currentTime - this.graph.start - position) > 0.16) this.cancel()
     const graph = (this.graph ??= this.build(ctx, position, levels, muted))
+    if (!this.natural && this.breaths.length) {
+      graph.breath ??= createBreathGuide(graph.bell, graph.start, this.breaths)
+      graph.breath.sync(position)
+    }
     // Speech synthesis starts immediately, outside Web Audio's lookahead.
     if (this.speech && position >= this.speech.until) this.stopReading()
     while (this.spoken < this.scripts.length && this.scripts[this.spoken].at <= position) {

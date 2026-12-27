@@ -37,6 +37,7 @@ export interface Routine extends Landscape {
   category: Category
   blocks: Block[]
   chimes: boolean
+  breathChimes?: boolean
   signal?: '종소리' | '목탁' | '팅샤' | '공'
   endBell: boolean
   fade: number

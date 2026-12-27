@@ -59,7 +59,7 @@ function validRoutine(value: unknown): value is Routine {
   if (!isRecord(value) || !isName(value.id) || !isName(value.name)) return false
   if (!categories.some((category) => category === value.category)) return false
   if (!validLandscape(value.ambience, value.tuning, value.composition, value.trackId)) return false
-  if (!optional(value.voiceEnabled, isBoolean)) return false
+  if (!optional(value.voiceEnabled, isBoolean) || !optional(value.breathChimes, isBoolean)) return false
   if (value.signal !== undefined && !['종소리', '목탁', '팅샤', '공'].some((name) => name === value.signal))
     return false
   if (!isBoolean(value.chimes) || !isBoolean(value.endBell) || !numberBetween(value.fade)) return false
