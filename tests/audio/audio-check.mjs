@@ -51,14 +51,26 @@ try {
       const bank = new TextureBank()
       const results = []
       const rate = 24000
+      // Compare controls against the same weather and events. Preload cached
+      // noise so the first render consumes the same random draws as the rest.
+      const scratch = new OfflineAudioContext(2, 1, rate)
+      for (const name of ['pink', 'white', 'brown']) bank.get(scratch, name)
       for (const [ambience, { controls: specs }] of Object.entries(soundscapes)) {
-        async function render(settings) {
-          // Crystal bowl's first note matches the unpitched sequence.
-          // Include the second strike so changes to its tune are measurable.
-          const duration = ambience.endsWith('싱잉볼') ? 12 : 5
+        // Include the second bowl strike so changes to its tune are measurable.
+        async function render(settings, duration = ambience.endsWith('싱잉볼') ? 12 : 5) {
           const ctx = new OfflineAudioContext(2, rate * duration, rate)
           const bg = new Background(ctx, bank, ctx.destination, 0, duration)
-          bg.update({ ambience, tuning: { [ambience]: settings } })
+          const random = Math.random
+          let seed = 9182
+          try {
+            Math.random = () => {
+              seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
+              return seed / 2 ** 32
+            }
+            bg.update({ ambience, tuning: { [ambience]: settings } })
+          } finally {
+            Math.random = random
+          }
           const output = await ctx.startRendering()
           return output.getChannelData(0)
         }
@@ -67,6 +79,43 @@ try {
         const peak = (data) => data.reduce((peak, v) => Math.max(peak, Math.abs(v)), 0)
         const rms = Math.sqrt(samples.reduce((n, v) => n + v * v, 0) / samples.length)
         const max = await render(specs.map((s) => s.max))
+        const oldLoop = { 빗소리: 17, 시냇물: 13, 숲속: 31, 장작불: 19 }[ambience]
+        if (oldLoop) {
+          // Isolate the transients and compare two windows one old loop apart.
+          const muted = initial.slice()
+          muted[ambience === '숲속' ? 0 : 1] = 0
+          const full = await render(initial, oldLoop + 12)
+          const bed = await render(muted, oldLoop + 12)
+          let first = 0,
+            second = 0,
+            cross = 0
+          for (let i = 0; i < 12 * rate; i++) {
+            const j = i + oldLoop * rate
+            const x = full[i] - bed[i]
+            const y = full[j] - bed[j]
+            first += x * x
+            second += y * y
+            cross += x * y
+          }
+          if (!first || !second || Math.abs(cross) > 0.25 * Math.sqrt(first * second))
+            throw new Error('Missing or repeating details in ' + ambience)
+        }
+        if (ambience === '파도' || ambience === '산들바람') {
+          // A fixed oscillator repeats its loudness envelope every period.
+          const period = ambience === '파도' ? initial[0] : initial[1]
+          const data = await render(initial, period * 8)
+          const envelope = []
+          const step = rate / 4
+          for (let i = 0; i < data.length; i += step) {
+            let energy = 0
+            for (let j = i; j < i + step; j++) energy += data[j] ** 2
+            envelope.push(Math.sqrt(energy / step))
+          }
+          const lag = period * 4
+          const changes = envelope.slice(lag).map((x, i) => Math.abs(x - envelope[i]))
+          if (changes.reduce((sum, x) => sum + x, 0) / changes.length < 0.01)
+            throw new Error('Repeating swell in ' + ambience)
+        }
         // Check the pitches of two consecutive notes, independent of UI state.
         if (initial[3]) {
           const [base, first, second, at] = {

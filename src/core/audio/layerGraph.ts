@@ -11,7 +11,7 @@ export function createLayerGraph(
   end: number,
   resume: boolean,
 ) {
-  const sources: AudioScheduledSourceNode[] = []
+  const sources = new Set<AudioScheduledSourceNode>()
   const now = ctx.currentTime
   const gain = (dest: AudioNode, level = 1) => {
     const node = ctx.createGain()
@@ -29,8 +29,36 @@ export function createLayerGraph(
     return node
   }
   function start(s: AudioScheduledSourceNode) {
-    sources.push(s)
+    sources.add(s)
     if (Number.isFinite(end)) s.stop(end)
+  }
+  // Keep one batch ahead of the audio clock. Each buffer includes the tails
+  // of its last sounds, so the next batch can start while they decay.
+  function stream(dest: AudioNode, render: (seconds: number) => AudioBuffer) {
+    const batch = 8
+    let next = now
+    const offline = ctx instanceof OfflineAudioContext
+    const until = offline ? Math.min(end, ctx.length / ctx.sampleRate) : end
+    function queue() {
+      if (next >= until) return
+      const source = ctx.createBufferSource()
+      source.buffer = render(Math.min(batch, until - next))
+      source.connect(dest)
+      next = Math.max(next, ctx.currentTime)
+      source.start(next)
+      start(source)
+      next += batch
+      source.onended = () => {
+        if (sources.delete(source) && !offline) queue()
+      }
+    }
+    // Offline rendering can finish before the first ended callback runs.
+    if (offline) {
+      while (next < until) queue()
+    } else {
+      queue()
+      queue()
+    }
   }
   function loop(name: Texture, dest: AudioNode) {
     const s = ctx.createBufferSource()
@@ -79,6 +107,7 @@ export function createLayerGraph(
     tone,
     sway,
     start,
+    stream,
     set,
     phase,
     now,
@@ -87,6 +116,7 @@ export function createLayerGraph(
     },
     stop(at: number) {
       for (const source of sources) source.stop(Math.min(end, at))
+      sources.clear()
     },
   }
 }

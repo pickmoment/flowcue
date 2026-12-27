@@ -10,6 +10,9 @@ import { metal } from './instruments/metals'
 
 import { score, type ScoreEvent } from '../timer/score'
 
+const duckLevel = 0.22
+const duckAttackSeconds = 0.1
+
 function gain(ctx: AudioContext, output: AudioNode, level = 1) {
   const node = ctx.createGain()
   node.gain.value = level
@@ -192,7 +195,7 @@ export class PlayerAudio {
       const source = ctx.createBufferSource()
       source.buffer = buffer
       source.connect(graph.voice)
-      graph.duck.gain.setTargetAtTime(0.22, when, 0.018)
+      graph.duck.gain.setTargetAtTime(duckLevel, when, duckAttackSeconds)
       graph.duck.gain.setTargetAtTime(1, time + length, 0.22)
       source.start(when, offset, length - offset)
       graph.sources.add(source)
@@ -235,7 +238,7 @@ export class PlayerAudio {
       )
         continue
       this.stopReading()
-      graph.speechBus.gain.setTargetAtTime(0.22, ctx.currentTime, 0.018)
+      graph.speechBus.gain.setTargetAtTime(duckLevel, ctx.currentTime, duckAttackSeconds)
       const stop = readAloud(event.sound.text, levels.voice, (msg) => {
         if (this.graph !== graph) return
         this.stopReading()
