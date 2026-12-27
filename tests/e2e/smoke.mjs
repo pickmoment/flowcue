@@ -3,7 +3,8 @@ import { chromium } from 'playwright-core'
 import assert from 'node:assert/strict'
 import { preview } from 'vite'
 import { readFile } from 'node:fs/promises'
-const server = await preview({ preview: { host: '127.0.0.1', port: 0 } })
+// Serve under a project path so a site-wide PWA identity cannot pass unnoticed.
+const server = await preview({ base: '/flowcue/', preview: { host: '127.0.0.1', port: 0 } })
 const url = server.resolvedUrls.local[0]
 try {
   const browser = await chromium.launch({
@@ -39,6 +40,14 @@ try {
 
         await p.waitForFunction(() => !!navigator.serviceWorker.controller)
         if (run === 'chunks') {
+          const client = await context.newCDPSession(p)
+          const { manifest } = await client.send('Page.getAppManifest')
+          assert.equal(new URL(url).pathname, '/flowcue/')
+          assert.equal(manifest.name, 'Flowcue')
+          assert.equal(manifest.id, url)
+          assert.equal(manifest.startUrl, url)
+          assert.equal(manifest.scope, url)
+          await client.detach()
           await context.setOffline(true)
           await p.reload()
           await el('.hero').waitFor()

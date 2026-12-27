@@ -119,6 +119,7 @@ npm.cmd run preview
 - `src/core`에는 React에 의존하지 않는 루틴 목록, 타이머, Web Audio, 기기 TTS, IndexedDB와 백업 처리가 있습니다. `sessionController.ts`가 시간 계산과 오디오 재생을 연결합니다.
 - `src/features`에는 홈, 루틴 상세, 편집, 재생, 소리함, 녹음, 배경음, 작곡, 기록, 설정 화면이 있습니다. 공용 다이얼로그와 음성 미리 듣기는 `src/shared`에 있습니다.
 - `src/pwa`에는 설치 및 업데이트 처리와 서비스 워커 원본이 있습니다. `build/offlineWorker.ts`가 빌드한 파일 전체의 경로와 해시를 `dist/sw.js`에 넣습니다.
+- `public/manifest.webmanifest`는 앱 ID로 시작 주소(`start_url`)를 사용합니다. 이렇게 하면 GitHub Pages에서 `/flowcue/`가 다른 프로젝트와 구분됩니다. `id`에 `./`를 직접 지정하면 Chrome이 도메인 루트를 앱 ID로 해석합니다.
 - 홈에서 바로 재생할 수 있도록 플레이어와 오디오 엔진을 미리 불러옵니다. 상세, 편집기, 재생 설정 등은 처음 열 때 코드를 실행합니다. 오프라인 설치 시에는 아직 열지 않은 화면의 JS와 CSS도 함께 내려받습니다.
 - 빌드 중 실행 코드에 순환 참조가 생기거나 추가 화면이 초기 JS에 정적으로 포함되면 검사를 통과하지 못합니다. `build/bundleReport.ts`가 React를 포함한 초기 JS 전체의 원본 크기와 파일별 gzip 합계를 출력합니다.
 
