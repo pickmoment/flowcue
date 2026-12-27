@@ -90,7 +90,7 @@ export default function RoutineDetail({
           </p>
         )}
         <p className="help">
-          화면을 잠그면 소리가 멈출 수 있어요. 재생 중 화면 켜짐 유지를 설정할 수 있습니다.
+          화면을 잠그면 소리가 멈출 수 있어요. 재생 설정에서 화면 켜짐 유지와 검은 화면 모드를 조절하세요.
         </p>
       </div>
       <div className="modal-actions">

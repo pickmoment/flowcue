@@ -339,10 +339,28 @@
   inset: 0;
   width: 100%;
   height: 100%;
-  color: #777;
-  background: #010203;
+  z-index: 1;
+  color: #aaa;
+  background: #000;
+  border-radius: 0;
   font-size: 14px;
-  animation: ap-darken 1.8s ease both;
+  animation: ap-darken 0.8s ease both;
+}
+.ap-player .ap-dim:active:not(:disabled) {
+  transform: none;
+}
+.ap-dim span {
+  opacity: 0;
+  animation: ap-hint 2.5s ease;
+}
+@keyframes ap-hint {
+  0%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
 }
 @keyframes ap-darken {
   from {
@@ -412,37 +430,17 @@
 .ap-level input:disabled {
   cursor: default;
 }
-.ap-sheet .ap-wake {
+.ap-sheet .screen-controls {
+  --paper: #152928;
+  --line: #ffffff36;
+  --muted: #a6bcb6;
+  --accent: #b8f6d8;
   margin-top: 12px;
-  padding: 18px 0 8px;
-  border-top: 1px solid #ffffff2a;
-  width: 100%;
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  font-size: 15px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
 }
-.ap-wake i {
-  margin-left: auto;
-  background: #5b6a69;
-  border-radius: 99px;
-  padding: 3px;
-  width: 44px;
-}
-.ap-wake i::after {
-  content: '';
-  display: block;
-  border-radius: 50%;
-  background: #fff;
-  width: 19px;
-  height: 19px;
-}
-.ap-wake[aria-checked='true'] i {
-  background: #b8f6d8;
-}
-.ap-wake[aria-checked='true'] i::after {
-  transform: translateX(19px);
-  background: #143733;
+.ap-sheet .screen-controls p {
+  margin-top: 0;
 }
 .ap-choices {
   display: flex;

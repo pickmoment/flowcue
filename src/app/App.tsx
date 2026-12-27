@@ -22,6 +22,7 @@ import { SessionResult } from '../features/player/SessionResult'
 import { useLibrary } from './useLibrary'
 import { useRoute } from './useRoute'
 import { useTheme } from './useTheme'
+import { useScreenSettings } from './useScreenSettings'
 
 const SettingsDialog = lazy(() => import('../features/settings/SettingsDialog'))
 const RoutineDetail = lazy(() => import('../features/routines/RoutineDetail'))
@@ -46,6 +47,7 @@ export function App() {
   const pwa = usePwa()
 
   const { theme, setTheme } = useTheme()
+  const screen = useScreenSettings()
   const { lib, update, error, saving } = useLibrary(!!layer)
   if (!lib)
     return (
@@ -193,7 +195,9 @@ export function App() {
 
       {layer && (
         <Deferred key={layer.kind} close={close}>
-          {layer.kind === 'settings' && <SettingsDialog {...{ data, theme, setTheme, pwa, close, msg }} />}
+          {layer.kind === 'settings' && (
+            <SettingsDialog {...{ data, theme, setTheme, screen, pwa, close, msg }} />
+          )}
           {layer.kind === 'detail' && (
             <RoutineDetail
               r={layer.r}
@@ -213,7 +217,13 @@ export function App() {
           )}
           {layer.kind === 'play' && (
             <Modal title="루틴 재생" kind="fullscreen">
-              <Player routine={layer.r} sounds={lib.sounds} onFinish={finish} onClose={close} />
+              <Player
+                routine={layer.r}
+                sounds={lib.sounds}
+                screen={screen}
+                onFinish={finish}
+                onClose={close}
+              />
             </Modal>
           )}
           {layer.kind === 'night' && (

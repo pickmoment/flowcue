@@ -14,9 +14,10 @@ try {
   })
 
   try {
-    for (const run of ['chunks', 'music', 'guides', 'voice', 'routines', 'ambience', 'pad']) {
+    for (const run of ['screen', 'chunks', 'music', 'guides', 'voice', 'routines', 'ambience', 'pad']) {
       const context = await browser.newContext({
         viewport: { width: 1440, height: 960 },
+        hasTouch: run === 'screen',
         acceptDownloads: true,
       })
       const p = await context.newPage()
@@ -39,7 +40,86 @@ try {
         await el('.hero').waitFor()
 
         await p.waitForFunction(() => !!navigator.serviceWorker.controller)
-        if (run === 'chunks') {
+        if (run === 'screen') {
+          await p.setViewportSize({ width: 360, height: 740 })
+          await p.clock.install()
+          await p.evaluate(() => {
+            window.locks = []
+            Object.defineProperty(navigator, 'wakeLock', {
+              configurable: true,
+              value: {
+                async request(type) {
+                  if (type !== 'screen') throw Error('Invalid lock')
+                  if (window.denyLock) throw new DOMException('Denied', 'NotAllowedError')
+                  const lock = new EventTarget()
+                  lock.release = async () => {
+                    lock.released = true
+                    lock.dispatchEvent(new Event('release'))
+                  }
+                  window.locks.push(lock)
+                  return lock
+                },
+              },
+            })
+          })
+          const activeLocks = () => p.evaluate(() => window.locks.filter((lock) => !lock.released).length)
+          const black = p.getByRole('switch', { name: '검은 화면 모드' })
+          const wake = p.getByRole('switch', { name: '화면 켜짐 유지' })
+          const delay = p.getByLabel('자동 전환 시간')
+          const overlay = by('재생 화면으로 돌아가기')
+          await hit('설정')
+          assert(await black.isChecked())
+          assert(await wake.isChecked())
+          assert.equal(await delay.inputValue(), '15')
+          await delay.selectOption('5')
+          await hit('닫기')
+          await hit('긴 날숨 호흡 시작')
+          await hit('일시 정지')
+          assert.equal(await activeLocks(), 0)
+          await p.clock.fastForward(6000)
+          assert.equal(await overlay.count(), 0)
+          await hit('재생')
+          assert.equal(await activeLocks(), 1)
+          await p.clock.fastForward(3000)
+          await hit('음소거')
+          await p.clock.fastForward(3000)
+          assert.equal(await overlay.count(), 0)
+          await p.clock.fastForward(3000)
+          await overlay.waitFor()
+          assert.equal(await overlay.evaluate((e) => getComputedStyle(e).backgroundColor), 'rgb(0, 0, 0)')
+          assert.equal(await activeLocks(), 1)
+          await overlay.tap()
+          assert(await by('일시 정지').isVisible())
+          assert(Number(await p.getByLabel('루틴 재생 위치').inputValue()) >= 9)
+          await hit('재생 설정')
+          assert.equal(await delay.inputValue(), '5')
+          await p.clock.fastForward(6000)
+          assert.equal(await el('.ap-dim').count(), 0)
+          await black.click()
+          assert.equal(await delay.count(), 0)
+          assert.equal(await activeLocks(), 1)
+          await wake.click()
+          assert.equal(await activeLocks(), 0)
+          await p.evaluate(() => (window.denyLock = true))
+          await wake.click()
+          await el('.screen-controls [role="status"]').waitFor()
+          await p.evaluate(() => (window.denyLock = false))
+          await wake.click()
+          await wake.click()
+          await hit('닫기', el('.ap-sheet'))
+          await p.clock.fastForward(6000)
+          assert.equal(await overlay.count(), 0)
+          assert.equal(await activeLocks(), 1)
+          await hit('루틴 완료')
+          await hit('마치기')
+          assert.equal(await activeLocks(), 0)
+          await p.reload()
+          await hit('설정')
+          assert(!(await black.isChecked()))
+          await black.click()
+          assert.equal(await delay.inputValue(), '5')
+          console.log('Black screen, timer, touch, wake lock lifecycle and preferences passed')
+        } else if (run === 'chunks') {
           const client = await context.newCDPSession(p)
           const { manifest } = await client.send('Page.getAppManifest')
           assert.equal(new URL(url).pathname, '/flowcue/')

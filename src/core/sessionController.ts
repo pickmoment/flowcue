@@ -31,7 +31,6 @@ export function createPlayer(
   }
   let muted = false,
     natural = false,
-    wake = false,
     error = ''
   let timer: number | undefined
 
@@ -65,7 +64,6 @@ export function createPlayer(
     }
     clock.running = false
     clock.started = null
-    wake = false
     notify()
     onFinish(session)
   }
@@ -152,13 +150,6 @@ export function createPlayer(
     notify()
   }
 
-  function toggleWake() {
-    if (!navigator.wakeLock) return warn('이 브라우저에서는 화면 켜짐 유지를 지원하지 않아요.')
-    wake = !wake
-    error = ''
-    notify()
-  }
-
   return {
     snapshot: () => ({
       position: clock.position,
@@ -172,7 +163,6 @@ export function createPlayer(
       levels,
       landscape,
       setLandscape,
-      wake,
       error,
       play,
       pause,
@@ -180,12 +170,7 @@ export function createPlayer(
       stop,
       toggleMute,
       setLevels,
-      toggleWake,
     }),
-    wakeDenied() {
-      wake = false
-      warn('화면 켜짐 유지가 해제됐어요. 기기의 배터리와 권한 설정을 확인해 주세요.')
-    },
     mount() {
       document.addEventListener('visibilitychange', visible)
       window.addEventListener('pageshow', visible)

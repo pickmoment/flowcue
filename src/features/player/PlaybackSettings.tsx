@@ -1,4 +1,6 @@
-import { Bell, LockKeyhole, Mic } from 'lucide-react'
+import { Bell, Mic } from 'lucide-react'
+import { ScreenControls } from '../../shared/ScreenControls'
+import type { ScreenSettings } from '../../app/useScreenSettings'
 import { AmbienceControls } from '../ambience/AmbienceControls'
 import type { Routine } from '../../core/types'
 import type { usePlayer } from './usePlayer'
@@ -6,9 +8,13 @@ import type { usePlayer } from './usePlayer'
 export default function PlaybackSettings({
   p,
   routine,
+  screen,
+  warning,
 }: {
   p: ReturnType<typeof usePlayer>
   routine: Routine
+  screen: ScreenSettings
+  warning: string
 }) {
   const sleep = routine.category === '수면'
   return (
@@ -45,11 +51,7 @@ export default function PlaybackSettings({
           </label>
         )
       })}
-      <button className="ap-wake" onClick={p.toggleWake} role="switch" aria-checked={p.wake}>
-        <LockKeyhole size={19} />
-        화면 켜짐 유지
-        <i />
-      </button>
+      <ScreenControls screen={screen} warning={warning} />
       <p>화면을 잠그거나 앱을 벗어나면 소리가 멈출 수 있어요.</p>
       {p.muted && <p>전체 음소거가 켜져 있어요.</p>}
       {p.error && <p role="status">{p.error}</p>}

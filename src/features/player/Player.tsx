@@ -24,10 +24,13 @@ import { guideFor } from '../../core/speech/guides'
 import { clock, scenes, time } from '../../core/catalog'
 import type { Routine, Session, Sound } from '../../core/types'
 import { usePlayer } from './usePlayer'
+import { useWakeLock } from './useWakeLock'
+import type { ScreenSettings } from '../../app/useScreenSettings'
 import './player.css'
 
 interface PlayerProps {
   routine: Routine
+  screen: ScreenSettings
   sounds: Sound[]
   onFinish: (s: Session) => void
   onClose: () => void
@@ -35,17 +38,17 @@ interface PlayerProps {
 
 const PlaybackSettings = lazy(() => import('./PlaybackSettings'))
 
-export function Player({ routine, sounds, onFinish, onClose }: PlayerProps) {
+export function Player({ routine, sounds, screen, onFinish, onClose }: PlayerProps) {
   const root = useRef<HTMLElement>(null)
   const segments = useMemo(() => expand(routine), [routine])
   const p = usePlayer(routine, sounds, onFinish)
+  const warning = useWakeLock(screen.wake && p.running)
   const [sheet, setSheet] = useState<'exit' | 'settings' | null>(null)
   const [hide, setHide] = useState(false)
   const { natural } = p
   const [dim, setDim] = useState(false)
   const [preview, setPreview] = useState<number | null>(null)
   const resume = useRef(false)
-  const sleep = routine.category === '수면'
   const exercise = routine.category === '운동'
   const total = segments.at(-1)?.end ?? 0
   const position = preview ?? p.position
@@ -61,9 +64,19 @@ export function Player({ routine, sounds, onFinish, onClose }: PlayerProps) {
   useLayoutEffect(() => {
     p.play()
   }, [p.play])
-  useEffect(() => {
-    root.current?.querySelector<HTMLButtonElement>('.ap-play')?.focus({ preventScroll: true })
-  }, [])
+  useLayoutEffect(() => {
+    if (!dim) {
+      root.current?.querySelector<HTMLButtonElement>('.ap-play')?.focus({ preventScroll: true })
+      return
+    }
+    const theme = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+    if (!theme) return
+    const previous = theme.content
+    theme.content = '#000000'
+    return () => {
+      theme.content = previous
+    }
+  }, [dim])
 
   function requestExit() {
     if (!p.started) return onClose()
@@ -132,23 +145,25 @@ export function Player({ routine, sounds, onFinish, onClose }: PlayerProps) {
     }
   }, [p.running, p.started, p.index, dim, sheet, onClose])
 
+  const canDim = screen.black && p.running && !sheet && !dim && preview === null
   useEffect(() => {
     const el = root.current
-    if (!el || !sleep || !p.running || sheet || dim || preview !== null) return
+    if (!el || !canDim) return
     let timer: number
     const reset = () => {
       window.clearTimeout(timer)
-      timer = window.setTimeout(() => setDim(true), 9000)
+      if (!document.hidden) timer = window.setTimeout(() => setDim(true), screen.delay * 1000)
     }
     reset()
-    el.addEventListener('pointerdown', reset)
-    window.addEventListener('keydown', reset)
+    const events = ['pointerdown', 'pointermove', 'wheel', 'click', 'keydown']
+    for (const name of events) el.addEventListener(name, reset)
+    document.addEventListener('visibilitychange', reset)
     return () => {
       window.clearTimeout(timer)
-      el.removeEventListener('pointerdown', reset)
-      window.removeEventListener('keydown', reset)
+      for (const name of events) el.removeEventListener(name, reset)
+      document.removeEventListener('visibilitychange', reset)
     }
-  }, [sleep, p.running, sheet, dim, preview !== null])
+  }, [canDim, screen.delay])
 
   if (!current) return <button onClick={onClose}>닫기</button>
   const elapsed = position - current.at
@@ -282,9 +297,9 @@ export function Player({ routine, sounds, onFinish, onClose }: PlayerProps) {
           </div>
         </div>
         <div className="ap-footer">
-          {p.error && !sheet && (
+          {(p.error || warning) && !sheet && (
             <div className="ap-error" role="status">
-              {p.error}
+              {p.error || warning}
             </div>
           )}
           {!hide && <SeekBar {...{ segments, position, total, setPreview }} seek={p.seek} />}
@@ -333,14 +348,19 @@ export function Player({ routine, sounds, onFinish, onClose }: PlayerProps) {
         </div>
       </div>
       {dim && (
-        <button autoFocus className="ap-dim" onClick={() => setDim(false)}>
-          탭하여 조작하기
+        <button
+          autoFocus
+          className="ap-dim"
+          aria-label="재생 화면으로 돌아가기"
+          onClick={() => setDim(false)}
+        >
+          <span>탭하면 재생 화면으로 돌아가요</span>
         </button>
       )}
       {sheet === 'settings' && (
         <Sheet title="재생 설정" close={dismiss}>
           <Deferred>
-            <PlaybackSettings p={p} routine={routine} />
+            <PlaybackSettings p={p} routine={routine} screen={screen} warning={warning} />
           </Deferred>
         </Sheet>
       )}

@@ -3,16 +3,19 @@ import { Backup } from './Backup'
 import { SpeechSettings } from './SpeechSettings'
 import type { usePwa } from '../../pwa/usePwa'
 import { Modal, type DataProps } from '../../shared/ui'
+import { ScreenControls } from '../../shared/ScreenControls'
+import type { ScreenSettings } from '../../app/useScreenSettings'
 
 type Props = {
   data: DataProps
   pwa: ReturnType<typeof usePwa>
   theme: string
+  screen: ScreenSettings
   setTheme: (theme: string) => void
   close: () => void
   msg: string
 }
-export default function SettingsDialog({ data, pwa, theme, setTheme, close, msg }: Props) {
+export default function SettingsDialog({ data, pwa, theme, setTheme, screen, close, msg }: Props) {
   return (
     <Modal title="설정" onClose={close} toast={msg}>
       <div className="pad stack">
@@ -22,6 +25,10 @@ export default function SettingsDialog({ data, pwa, theme, setTheme, close, msg 
             {theme === 'light' ? <Moon size={17} /> : <Sun size={17} />}
             {theme === 'light' ? '다크 모드로' : '라이트 모드로'}
           </button>
+        </div>
+        <div className="box">
+          <h3>루틴 재생 화면</h3>
+          <ScreenControls screen={screen} />
         </div>
         <div className="box stack">
           <h3>앱 설치 및 오프라인</h3>

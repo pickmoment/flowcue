@@ -1,0 +1,51 @@
+.screen-controls button,
+.screen-controls label {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  gap: 9px;
+  font-size: 15px;
+}
+.screen-controls button {
+  font-weight: 580;
+}
+.screen-controls p + button {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.screen-controls label {
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-size: 14px;
+}
+.screen-controls select {
+  padding: 0 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  min-height: 40px;
+  font-size: 16px;
+}
+.screen-controls i {
+  margin-left: auto;
+  border-radius: 99px;
+  padding: 3px;
+  width: 44px;
+  background: var(--muted);
+}
+.screen-controls i::after {
+  content: '';
+  display: block;
+  border-radius: 50%;
+  width: 19px;
+  height: 19px;
+  background: var(--paper);
+}
+.screen-controls [aria-checked='true'] i {
+  background: var(--accent);
+}
+.screen-controls [aria-checked='true'] i::after {
+  transform: translateX(19px);
+}
